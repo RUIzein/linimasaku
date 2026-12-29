@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Linimasaku — linimasa perjalanan dan aktivitas di peta. Catat momen, titik lokasi, foto, dan ceritanya, lalu klik titiknya di peta." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 30S5 20.5 5 12a11 11 0 1 1 22 0c0 8.5-11 18-11 18z' fill='%231a73e8'/%3E%3Ccircle cx='16' cy='12' r='4.5' fill='white'/%3E%3C/svg%3E" />
+<title>Linimasaku — Linimasa Perjalanan &amp; Aktivitas</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e8edf2; --surface:#ffffff; --surface2:#f2f5f8; --text:#101820;
+    --dim:#5b6b7a; --border:#d3dde5; --accent:#16324f; --on-accent:#ffffff;
+    --blue:#1a73e8; --blue-soft:#e3eefc; --amber:#d97706; --amber-soft:#fdf0dd;
+    --danger:#c81e1e; --danger-soft:#fde8e8; --ok:#14632f; --ok-soft:#dcf2e3;
+    --shadow:0 10px 30px rgba(16,24,32,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1219; --surface:#16202c; --surface2:#1c2733; --text:#eef3f8;
+      --dim:#93a5b5; --border:#2a3a4a; --accent:#2e5f8a;
+      --blue:#5ea3f7; --blue-soft:#1b2f47; --amber:#f0a13c; --amber-soft:#3a2c14;
+      --danger:#f87171; --danger-soft:#3d1a1a; --ok:#7fd6a4; --ok-soft:#173a26;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,input,select{min-height:2.5rem}
+  a{color:inherit}
+  main{max-width:76rem;margin:0 auto;padding:.85rem .75rem 3rem}
+  @media (min-width:640px){main{padding-left:1rem;padding-right:1rem}}
+
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem 1rem}
+  header .titles{flex:1 1 16rem;min-width:0}
+  header h1{margin:0;font-size:1.55rem;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
+  header h1 .pin-ico{flex:none;width:1.7rem;height:1.7rem}
+  header p{margin:.2rem 0 0;color:var(--dim);font-size:.93rem}
+  .head-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--border);
+    background:var(--surface);border-radius:.8rem;padding:.55rem .95rem;font-weight:650;font-size:.92rem;
+    text-decoration:none;min-height:2.75rem}
+  .btn:hover{border-color:var(--dim)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.danger{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+  .btn.small{min-height:2.5rem;padding:.4rem .75rem;font-size:.87rem;border-radius:.65rem}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
+  .chip{display:inline-flex;align-items:center;gap:.42rem;border-radius:999px;background:var(--surface);
+    padding:.32rem .7rem;font-size:.83rem;font-weight:600;border:1px solid var(--border)}
+  .chip.total{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:750}
+  .chip .dot{width:.62rem;height:.62rem;border-radius:50%;flex:none}
+  .dot.blue{background:var(--blue)} .dot.amber{background:var(--amber)}
+
+  .toolbar{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem}
+  @media (min-width:760px){.toolbar{flex-direction:row;align-items:center}}
+  .search{flex:0 0 auto;width:100%;height:2.75rem;border:1px solid var(--border);border-radius:.8rem;background:var(--surface);
+    padding:.6rem .85rem;font-size:1rem;outline:none;min-height:2.75rem}
+  @media (min-width:760px){.search{flex:1 1 16rem;min-width:14rem;width:auto}}
+  .search:focus{border-color:var(--blue)}
+  .filters{display:flex;flex:0 0 auto;overflow:hidden;border:1px solid var(--border);border-radius:.8rem;background:var(--surface)}
+  .filters button{flex:1;border:0;background:transparent;color:var(--dim);padding:.6rem .85rem;
+    font-size:.9rem;font-weight:650;min-height:2.75rem;white-space:nowrap}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .sort{flex:0 0 auto;width:100%;border:1px solid var(--border);border-radius:.8rem;background:var(--surface);
+    padding:.55rem .7rem;font-weight:600;min-height:2.75rem}
+  @media (min-width:760px){.sort{width:auto;max-width:13rem}.filters{width:auto}}
+
+  .layout{display:grid;gap:1rem;margin-top:1rem;align-items:start}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(0,1.55fr) minmax(20rem,1fr)}
+    .map-col{position:sticky;top:.75rem}
+    .timeline-col{max-height:calc(100dvh - 1.5rem);overflow:auto;padding-right:.15rem;scrollbar-width:thin}
+  }
+
+  .map-wrap{position:relative;border-radius:1.1rem;overflow:hidden;border:1px solid var(--border);
+    background:var(--surface2);box-shadow:var(--shadow)}
+  .map-static{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #map{position:relative;z-index:1;height:54dvh;min-height:21rem;width:100%}
+  .map-attr{margin:.4rem .2rem 0;font-size:.75rem;color:var(--dim)}
+  .map-attr a{padding:.35rem 0;display:inline-block}
+  @media (min-width:960px){#map{height:calc(100dvh - 13.5rem);min-height:26rem}}
+  .map-fallback{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;align-items:center;justify-content:center;
+    text-align:center;padding:.8rem 1rem;color:var(--dim);background:var(--surface);
+    border-top:1px solid var(--border);font-size:.88rem;line-height:1.5}
+  .map-fallback p{margin:0}
+  .map-fallback.show{display:flex}
+  .map-hint{position:absolute;left:.65rem;top:.65rem;z-index:5;background:var(--surface);
+    border:1px solid var(--border);border-radius:.7rem;padding:.42rem .65rem;font-size:.8rem;
+    font-weight:600;color:var(--dim);pointer-events:none;max-width:calc(100% - 1.3rem)}
+  .pin{width:2rem;height:2rem;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85rem;
+    border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer}
+  .pin span{transform:rotate(45deg);line-height:1}
+  .pin.perjalanan{background:#1a73e8}
+  .pin.aktivitas{background:#d97706}
+  .pin--on{width:2.45rem;height:2.45rem;font-size:1rem;outline:3px solid rgba(26,115,232,.45);z-index:2}
+
+  #gmap-frame,#gmap{position:relative;z-index:1;height:54dvh;min-height:21rem;width:100%;border:0;display:block}
+  @media (min-width:960px){#gmap-frame,#gmap{height:calc(100dvh - 13.5rem);min-height:26rem}}
+  #gmap[hidden],#gmap-frame[hidden]{display:none}
+  .point-strip{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.65rem}
+  .point-strip:empty{display:none}
+  .point-btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);
+    background:var(--surface);border-radius:999px;padding:.3rem .7rem .3rem .35rem;font-size:.83rem;
+    font-weight:650;min-height:2.5rem;max-width:100%}
+  .point-btn .num{flex:none;width:1.55rem;height:1.55rem;border-radius:50%;color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:.8rem}
+  .point-btn .num.perjalanan{background:#1a73e8}.point-btn .num.aktivitas{background:#d97706}
+  .point-btn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .point-btn[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+  .map-open{margin:.55rem .2rem 0;font-size:.85rem}
+  .map-open a{font-weight:650;color:var(--blue)}
+  .settings{margin-top:1rem;background:var(--surface);border:1px solid var(--border);
+    border-radius:1.1rem;padding:1rem 1.1rem}
+  .settings h2{margin:0;font-size:1rem}
+  .settings p{margin:.4rem 0 .8rem;color:var(--dim);font-size:.89rem;line-height:1.55}
+  .settings .row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .settings input{flex:1 1 14rem}
+  .settings .status{font-weight:650;color:var(--text)}
+
+  .detail{margin-top:1rem;background:var(--surface);border:1px solid var(--border);
+    border-radius:1.1rem;overflow:hidden;box-shadow:var(--shadow)}
+  .detail[hidden]{display:none}
+  .detail img.photo{width:100%;max-height:20rem;object-fit:cover;display:block;background:var(--surface2)}
+  .detail .body{padding:1rem 1.1rem 1.15rem}
+  .detail h2{margin:.35rem 0 0;font-size:1.25rem;letter-spacing:-.01em}
+  .badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.18rem .6rem;
+    font-size:.76rem;font-weight:750;letter-spacing:.02em}
+  .badge.perjalanan{background:var(--blue-soft);color:var(--blue)}
+  .badge.aktivitas{background:var(--amber-soft);color:var(--amber)}
+  .meta{display:grid;gap:.35rem;margin-top:.7rem;font-size:.92rem}
+  .meta div{display:flex;gap:.55rem;align-items:baseline}
+  .meta .k{flex:none;width:5.6rem;color:var(--dim);font-weight:650;font-size:.82rem}
+  .meta .v{min-width:0;overflow-wrap:anywhere}
+  .story{margin:.8rem 0 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .detail .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+
+  .month{margin:1.15rem 0 .55rem;font-size:.95rem;font-weight:800;letter-spacing:.01em;
+    display:flex;align-items:center;gap:.6rem}
+  .month:first-child{margin-top:.1rem}
+  .month::after{content:"";flex:1;height:1px;background:var(--border)}
+  .month .count{color:var(--dim);font-weight:600;font-size:.8rem}
+  .tl{position:relative;margin:0;padding:0 0 0 1.9rem;list-style:none}
+  .tl::before{content:"";position:absolute;left:.62rem;top:.4rem;bottom:.4rem;width:3px;
+    border-radius:3px;background:linear-gradient(var(--blue),var(--amber));opacity:.55}
+  .tl li{position:relative;margin-bottom:.7rem}
+  .tl .node{position:absolute;left:-1.9rem;top:.85rem;width:1.32rem;height:1.32rem;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:.68rem;font-weight:800;
+    border:2px solid var(--bg);z-index:1}
+  .node.perjalanan{background:#1a73e8}.node.aktivitas{background:#d97706}
+  .node.noloc{background:var(--dim)}
+  .card{width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);
+    border-radius:1rem;padding:.8rem .9rem;display:flex;gap:.8rem;align-items:flex-start;min-height:3rem}
+  .card:hover{border-color:var(--dim)}
+  .card.map-selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+  .card img.thumb{width:4.2rem;height:4.2rem;object-fit:cover;border-radius:.7rem;flex:none;background:var(--surface2)}
+  .card .txt{min-width:0;flex:1}
+  .card h3{margin:.3rem 0 0;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+  .card .sub{margin-top:.25rem;color:var(--dim);font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
+  .card .coord{font-variant-numeric:tabular-nums}
+
+  .empty{background:var(--surface);border:1px dashed var(--border);border-radius:1.1rem;
+    padding:1.6rem 1.2rem;text-align:center;color:var(--dim)}
+  .empty h2{margin:0 0 .4rem;color:var(--text);font-size:1.1rem}
+  .empty p{margin:0 auto 1rem;max-width:26rem;line-height:1.55;font-size:.93rem}
+
+  .backup{margin-top:1.2rem;background:var(--surface);border:1px solid var(--border);
+    border-radius:1.1rem;padding:1rem 1.1rem}
+  .backup h2{margin:0;font-size:1rem}
+  .backup p{margin:.4rem 0 .8rem;color:var(--dim);font-size:.89rem;line-height:1.55}
+  .backup .row{display:flex;flex-wrap:wrap;gap:.5rem}
+
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(8,14,20,.55);
+    display:none;align-items:flex-end;justify-content:center;padding:0}
+  .overlay.show{display:flex}
+  @media (min-width:640px){.overlay{align-items:center;padding:1rem}}
+  .sheet{background:var(--surface);width:100%;max-width:36rem;max-height:94dvh;overflow:auto;
+    border-radius:1.2rem 1.2rem 0 0;padding:1.1rem 1.1rem calc(1.1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (min-width:640px){.sheet{border-radius:1.2rem}}
+  .sheet h2{margin:0 0 .2rem;font-size:1.2rem}
+  .sheet .hint{color:var(--dim);font-size:.87rem;line-height:1.5;margin:.2rem 0 0}
+  form{display:grid;gap:.85rem;margin-top:1rem}
+  label.f{display:grid;gap:.35rem;font-weight:650;font-size:.9rem}
+  label.f small{font-weight:500;color:var(--dim)}
+  input[type="text"],input[type="password"],input[type="date"],input[type="time"],input[type="number"],select,textarea{
+    border:1px solid var(--border);border-radius:.75rem;background:var(--surface2);
+    padding:.62rem .8rem;font-size:1rem;outline:none;width:100%;min-height:2.75rem}
+  textarea{min-height:6rem;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  @media (max-width:420px){.grid2{grid-template-columns:1fr}}
+  .coord-row{display:flex;gap:.5rem;flex-wrap:wrap}
+  .coord-row .btn{flex:1}
+  .photo-preview{width:100%;max-height:14rem;object-fit:cover;border-radius:.8rem;display:none;background:var(--surface2)}
+  .photo-preview.show{display:block}
+  .form-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+  .form-actions .btn{flex:1}
+  .err{display:none;background:var(--danger-soft);color:var(--danger);border-radius:.75rem;
+    padding:.6rem .8rem;font-size:.9rem;font-weight:600}
+  .err.show{display:block}
+
+  .toast{position:fixed;left:50%;transform:translate(-50%,1rem);z-index:60;
+    bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--accent);color:var(--on-accent);border-radius:.85rem;padding:.7rem 1rem;
+    font-weight:650;font-size:.92rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;max-width:calc(100vw - 2rem);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titles">
+      <h1>
+        <svg class="pin-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 30S5 20.5 5 12a11 11 0 1 1 22 0c0 8.5-11 18-11 18z" fill="#1a73e8"/><circle cx="16" cy="12" r="4.5" fill="#fff"/></svg>
+        Linimasaku
+      </h1>
+      <p>Linimasa perjalanan &amp; aktivitas — klik titik di peta atau kartunya buat lihat foto, tanggal, lokasi, dan ceritanya.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn primary" id="btn-add" type="button">＋ Tambah Momen</button>
+    </div>
+  </header>
+
+  <div class="chips" id="stats" aria-live="polite"></div>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="Cari judul, lokasi, atau cerita…" aria-label="Cari momen" />
+    <div class="filters" role="group" aria-label="Saring jenis momen">
+      <button type="button" data-filter="semua" aria-pressed="true">Semua</button>
+      <button type="button" data-filter="perjalanan" aria-pressed="false">Perjalanan</button>
+      <button type="button" data-filter="aktivitas" aria-pressed="false">Aktivitas</button>
+    </div>
+    <select class="sort" id="sort" aria-label="Urutan linimasa">
+      <option value="baru">Terbaru dulu</option>
+      <option value="lama">Terlama dulu</option>
+    </select>
+  </div>
+
+  <div class="layout">
+    <div class="map-col">
+      <div class="map-wrap">
+        <iframe id="gmap-frame" title="Peta Google Maps Linimasaku" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+          src="https://www.google.com/maps?q=-2.5489,118.0149&amp;z=5&amp;output=embed"></iframe>
+        <div id="gmap" hidden aria-label="Peta Google Maps titik perjalanan dan aktivitas"></div>
+        <div class="map-hint" id="map-hint">Peta Google Maps — tambah momen berkoordinat, titiknya muncul di sini</div>
+      </div>
+      <div class="point-strip" id="point-strip" aria-label="Daftar titik di peta"></div>
+      <p class="map-open"><a id="map-open-link" href="https://www.google.com/maps/search/?api=1&amp;query=Indonesia" target="_blank" rel="noopener">Buka area ini di Google Maps ↗</a></p>
+
+      <section class="settings">
+        <h2>Peta Google Maps</h2>
+        <p class="status" id="gmap-status">Mode Google Maps Embed — peta langsung tampil tanpa API key.</p>
+        <p>Mau marker bernomor yang bisa diklik + garis rute langsung di peta? Tempel API key Google Maps milikmu sendiri (aktifkan <strong>Maps JavaScript API</strong> di Google Cloud, batasi ke domain GitHub Pages-mu). Key hanya tersimpan di browser ini, tidak ikut ter-export, dan jangan kirim lewat chat.</p>
+        <div class="row">
+          <input type="password" id="f-apikey" placeholder="Tempel API key Google Maps di sini" autocomplete="off" aria-label="API key Google Maps" />
+          <button class="btn small primary" type="button" id="btn-save-key">Simpan Key</button>
+          <button class="btn small danger" type="button" id="btn-remove-key">Hapus Key</button>
+        </div>
+      </section>
+
+      <section class="detail" id="detail" hidden aria-live="polite"></section>
+
+      <section class="backup">
+        <h2>Backup &amp; pindah data</h2>
+        <p>Momen yang kamu catat tersimpan permanen di browser ini — tutup lalu buka lagi, momennya tetap ada. Export jadi file JSON buat backup atau pindah browser/perangkat, lalu Import file itu di sana — foto ikut terbawa.</p>
+        <div class="row">
+          <button class="btn small" id="btn-export" type="button">⬇ Export JSON</button>
+          <button class="btn small" id="btn-import" type="button">⬆ Import JSON</button>
+          <input class="sr" type="file" id="import-file" accept="application/json,.json" aria-label="Pilih file backup Linimasaku" />
+        </div>
+      </section>
+    </div>
+
+    <div class="timeline-col" id="timeline" aria-label="Linimasa momen"></div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <h2 id="form-title">Tambah Momen</h2>
+    <p class="hint">Isi judul, tanggal, dan lokasinya. Koordinat boleh dikosongkan — tapi kalau diisi, momennya jadi titik di peta dan tersambung garis rute linimasa.</p>
+    <form id="form" novalidate>
+      <div class="err" id="form-err"></div>
+      <label class="f">Judul momen
+        <input type="text" id="f-title" placeholder="Mis. Berangkat ke Yogyakarta" autocomplete="off" />
+      </label>
+      <div class="grid2">
+        <label class="f">Jenis
+          <select id="f-type">
+            <option value="perjalanan">Perjalanan</option>
+            <option value="aktivitas">Aktivitas</option>
+          </select>
+        </label>
+        <label class="f">Tanggal
+          <input type="date" id="f-date" />
+        </label>
+      </div>
+      <div class="grid2">
+        <label class="f">Jam <small>(boleh kosong)</small>
+          <input type="time" id="f-time" />
+        </label>
+        <label class="f">Nama lokasi
+          <input type="text" id="f-place" placeholder="Mis. Stasiun Tugu, Yogyakarta" autocomplete="off" />
+        </label>
+      </div>
+      <label class="f">Koordinat <small>— tempel dari Google Maps, mis. -7.7929, 110.3639</small>
+        <input type="text" id="f-coord" placeholder="-6.1754, 106.8272" autocomplete="off" inputmode="decimal" />
+      </label>
+      <div class="coord-row">
+        <button class="btn small" type="button" id="btn-geo">◎ Pakai lokasi saya sekarang</button>
+        <a class="btn small" id="link-gmaps-search" href="https://www.google.com/maps" target="_blank" rel="noopener">Cari koordinat di Google Maps ↗</a>
+      </div>
+      <label class="f">Cerita <small>(boleh kosong)</small>
+        <textarea id="f-story" placeholder="Ceritain momennya…"></textarea>
+      </label>
+      <label class="f">Foto <small>(boleh kosong)</small>
+        <input type="file" id="f-photo" accept="image/*" />
+      </label>
+      <img class="photo-preview" id="photo-preview" alt="Pratinjau foto momen" />
+      <div class="form-actions">
+        <button class="btn" type="button" id="btn-cancel">Batal</button>
+        <button class="btn primary" type="submit" id="btn-save">Simpan Momen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_MOMENTS = "linimasaku.moments.v1";
+  var LS_KEY = "linimasaku.gmapsApiKey.v1";
+  function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ window.localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+  function sanitizeMoment(raw){
+    if(!raw || !raw.title) return null;
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+      title: String(raw.title),
+      type: raw.type === "aktivitas" ? "aktivitas" : "perjalanan",
+      date: typeof raw.date === "string" ? raw.date : "",
+      time: typeof raw.time === "string" ? raw.time : "",
+      place: typeof raw.place === "string" ? raw.place : "",
+      lat: typeof raw.lat === "number" && isFinite(raw.lat) ? raw.lat : null,
+      lng: typeof raw.lng === "number" && isFinite(raw.lng) ? raw.lng : null,
+      story: typeof raw.story === "string" ? raw.story : "",
+      photo: typeof raw.photo === "string" && raw.photo.indexOf("data:image/") === 0 ? raw.photo : ""
+    };
+  }
+  function loadMoments(){
+    try{
+      var arr = JSON.parse(lsGet(LS_MOMENTS) || "[]");
+      if(!Array.isArray(arr)) return [];
+      return arr.map(sanitizeMoment).filter(Boolean);
+    }catch(e){ return []; }
+  }
+  function saveMoments(){
+    if(!lsSet(LS_MOMENTS, JSON.stringify(moments))){
+      toast("Penyimpanan browser penuh — Export JSON buat backup, lalu hapus foto/momen lama.");
+    }
+  }
+  var moments = loadMoments();  // {id,title,type,date,time,place,lat,lng,story,photo}
+  var apiKey = (lsGet(LS_KEY) || "").trim();
+  var filter = "semua", query = "", sortDir = "baru";
+  var selectedId = null, editingId = null, pendingPhoto = "";
+  var mapPlaces = [];   // moments (filtered, berkoordinat) in pin order
+  var gmapObj = null, gmarkers = [], gline = [], gmapsState = "embed"; // embed|loading|ready|failed
+  var lastPointsSig = "";
+  var deleteArmed = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  function uid(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  var hasCoord = function(m){ return typeof m.lat === "number" && typeof m.lng === "number" &&
+    isFinite(m.lat) && isFinite(m.lng); };
+  var typeLabel = function(t){ return t === "aktivitas" ? "Aktivitas" : "Perjalanan"; };
+
+  function fmtDate(m){
+    if(!m.date) return "Tanpa tanggal";
+    var d = new Date(m.date + "T00:00:00");
+    if(isNaN(d)) return m.date;
+    var s = d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    return m.time ? s + " · " + m.time.replace(":", ".") + " WIB" : s;
+  }
+  function monthKey(m){ return (m.date || "").slice(0,7); }
+  function monthLabel(key){
+    if(!key) return "Tanpa tanggal";
+    var d = new Date(key + "-01T00:00:00");
+    return isNaN(d) ? key : d.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  }
+  function sortKey(m){ return (m.date || "9999-12-31") + "T" + (m.time || "00:00"); }
+
+  function visible(){
+    var q = query.trim().toLowerCase();
+    var list = moments.filter(function(m){
+      if(filter !== "semua" && m.type !== filter) return false;
+      if(!q) return true;
+      return [m.title,m.place,m.story,typeLabel(m.type)].join(" ").toLowerCase().indexOf(q) !== -1;
+    });
+    list.sort(function(a,b){
+      var c = sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0;
+      return sortDir === "baru" ? -c : c;
+    });
+    return list;
+  }
+  // Pin order is always chronological (oldest = 1), like a timeline route.
+  function pinList(list){
+    return list.filter(hasCoord).slice().sort(function(a,b){
+      return sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0;
+    });
+  }
+  function pinNumber(m){
+    var i = mapPlaces.indexOf(m);
+    return i === -1 ? null : i + 1;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+
+  /* ---------- stats ---------- */
+  function renderStats(){
+    var pj = moments.filter(function(m){ return m.type === "perjalanan"; }).length;
+    var ak = moments.length - pj;
+    var titik = moments.filter(hasCoord).length;
+    $("stats").innerHTML =
+      '<span class="chip total">' + moments.length + ' momen</span>' +
+      '<span class="chip"><span class="dot blue"></span>' + pj + ' perjalanan</span>' +
+      '<span class="chip"><span class="dot amber"></span>' + ak + ' aktivitas</span>' +
+      '<span class="chip">📍 ' + titik + ' titik di peta</span>';
+  }
+
+  /* ---------- map ---------- */
+  function embedUrl(){
+    var sel = moments.find(function(m){ return m.id === selectedId && hasCoord(m); });
+    if(sel) return "https://www.google.com/maps?q=" + sel.lat + "," + sel.lng + "&z=15&output=embed";
+    if(mapPlaces.length){
+      var lat = 0, lng = 0, minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+      mapPlaces.forEach(function(m){
+        lat += m.lat; lng += m.lng;
+        minLat = Math.min(minLat, m.lat); maxLat = Math.max(maxLat, m.lat);
+        minLng = Math.min(minLng, m.lng); maxLng = Math.max(maxLng, m.lng);
+      });
+      var span = Math.max(maxLat - minLat, maxLng - minLng);
+      var z = span < 0.05 ? 13 : span < 0.5 ? 10 : span < 2 ? 8 : span < 8 ? 6 : 5;
+      return "https://www.google.com/maps?q=" + (lat / mapPlaces.length).toFixed(6) + "," +
+             (lng / mapPlaces.length).toFixed(6) + "&z=" + z + "&output=embed";
+    }
+    return "https://www.google.com/maps?q=-2.5489,118.0149&z=5&output=embed";
+  }
+  function setMapStatus(){
+    var el = $("gmap-status");
+    if(gmapsState === "ready")
+      el.textContent = "Mode Google Maps JavaScript API aktif — marker bernomor bisa diklik, garis biru = rute linimasa.";
+    else if(gmapsState === "loading")
+      el.textContent = "Memuat Google Maps JavaScript API pakai key-mu…";
+    else if(gmapsState === "failed")
+      el.textContent = "API key tidak bisa dipakai (cek Maps JavaScript API aktif + batasan domainnya). Sementara pakai Google Maps Embed.";
+    else
+      el.textContent = "Mode Google Maps Embed — peta langsung tampil tanpa API key. Klik titik di bawah peta/kartu buat memusatkan peta ke momen itu.";
+    $("btn-remove-key").disabled = !apiKey;
+    $("f-apikey").placeholder = apiKey
+      ? "API key tersimpan di browser ini — tempel baru buat mengganti"
+      : "Tempel API key Google Maps di sini";
+  }
+  function showEmbed(){
+    $("gmap").hidden = true;
+    var frame = $("gmap-frame");
+    frame.hidden = false;
+    var url = embedUrl();
+    if(frame.getAttribute("data-src") !== url){ frame.setAttribute("data-src", url); frame.src = url; }
+  }
+  function markerIcon(m, selected){
+    return {
+      path: window.google.maps.SymbolPath.CIRCLE,
+      scale: selected ? 17 : 14,
+      fillColor: m.type === "aktivitas" ? "#d97706" : "#1a73e8",
+      fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 2.5
+    };
+  }
+  function drawGoogleMarkers(){
+    if(!gmapObj || !window.google || !window.google.maps) return;
+    gmarkers.forEach(function(mk){ mk.setMap(null); });
+    gline.forEach(function(ln){ ln.setMap(null); });
+    gmarkers = []; gline = [];
+    if(mapPlaces.length >= 2){
+      var path = mapPlaces.map(function(m){ return { lat: m.lat, lng: m.lng }; });
+      gline.push(new window.google.maps.Polyline({ map: gmapObj, path: path, geodesic: true,
+        strokeColor: "#ffffff", strokeOpacity: 0.9, strokeWeight: 7 }));
+      gline.push(new window.google.maps.Polyline({ map: gmapObj, path: path, geodesic: true,
+        strokeColor: "#1a73e8", strokeOpacity: 0.95, strokeWeight: 4 }));
+    }
+    mapPlaces.forEach(function(m, i){
+      var mk = new window.google.maps.Marker({
+        map: gmapObj, position: { lat: m.lat, lng: m.lng }, title: (i + 1) + ". " + m.title,
+        icon: markerIcon(m, m.id === selectedId),
+        label: { text: String(i + 1), color: "#ffffff", fontWeight: "800", fontSize: "12px" },
+        zIndex: m.id === selectedId ? 10 : 1
+      });
+      mk.addListener("click", function(){ select(m.id, true); });
+      gmarkers.push(mk);
+    });
+    var sig = mapPlaces.map(function(m){ return m.id + "@" + m.lat + "," + m.lng; }).join("|");
+    if(sig !== lastPointsSig){
+      lastPointsSig = sig;
+      if(mapPlaces.length === 1){
+        gmapObj.setCenter({ lat: mapPlaces[0].lat, lng: mapPlaces[0].lng });
+        gmapObj.setZoom(13);
+      } else if(mapPlaces.length > 1){
+        var b = new window.google.maps.LatLngBounds();
+        mapPlaces.forEach(function(m){ b.extend({ lat: m.lat, lng: m.lng }); });
+        gmapObj.fitBounds(b, 48);
+      } else {
+        gmapObj.setCenter({ lat: -2.5489, lng: 118.0149 });
+        gmapObj.setZoom(5);
+      }
+    }
+  }
+  function initGoogleMap(){
+    gmapsState = "ready";
+    $("gmap-frame").hidden = true;
+    $("gmap").hidden = false;
+    if(!gmapObj){
+      gmapObj = new window.google.maps.Map($("gmap"), {
+        center: { lat: -2.5489, lng: 118.0149 }, zoom: 5,
+        mapTypeControl: true, streetViewControl: false, fullscreenControl: true
+      });
+    }
+    setMapStatus();
+    renderMap(visible());
+  }
+  function failGoogleMap(){
+    if(gmapsState === "ready") return;
+    gmapsState = "failed";
+    setMapStatus();
+    showEmbed();
+  }
+  function loadGoogleMaps(){
+    if(!apiKey){ gmapsState = "embed"; setMapStatus(); showEmbed(); return; }
+    if(window.google && window.google.maps){ initGoogleMap(); return; }
+    gmapsState = "loading"; setMapStatus(); showEmbed();
+    window.__linimasakuGmapsReady = function(){ initGoogleMap(); };
+    window.gm_authFailure = function(){ failGoogleMap(); };
+    var sc = document.createElement("script");
+    sc.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(apiKey) +
+             "&v=weekly&loading=async&callback=__linimasakuGmapsReady";
+    sc.async = true;
+    sc.onerror = failGoogleMap;
+    document.head.appendChild(sc);
+    setTimeout(function(){ if(gmapsState === "loading") failGoogleMap(); }, 12000);
+  }
+  function renderPointStrip(){
+    var strip = $("point-strip");
+    strip.innerHTML = mapPlaces.map(function(m, i){
+      return '<button type="button" class="point-btn" data-id="' + esc(m.id) +
+        '" aria-pressed="' + (m.id === selectedId) + '" title="' + esc(m.title) + '">' +
+        '<span class="num ' + m.type + '">' + (i + 1) + '</span>' +
+        '<span class="lbl">' + esc(m.title) + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(strip.querySelectorAll(".point-btn"), function(btn){
+      btn.addEventListener("click", function(){ select(btn.getAttribute("data-id"), true); });
+    });
+  }
+  function renderMap(list){
+    mapPlaces = pinList(list);
+    var hint = $("map-hint");
+    if(mapPlaces.length === 0){
+      hint.textContent = moments.length === 0
+        ? "Peta Google Maps — tambah momen berkoordinat, titiknya muncul di sini"
+        : "Belum ada titik untuk saringan ini — momen berkoordinat akan muncul di sini";
+    } else if(gmapsState === "ready"){
+      hint.textContent = mapPlaces.length + " titik · garis biru = urutan linimasa · klik marker buat detail";
+    } else {
+      hint.textContent = mapPlaces.length + " titik · klik nomor titik di bawah peta buat memusatkan Google Maps ke momen itu";
+    }
+    var sel = moments.find(function(m){ return m.id === selectedId && hasCoord(m); });
+    $("map-open-link").href = sel
+      ? "https://www.google.com/maps/search/?api=1&query=" + sel.lat + "," + sel.lng
+      : "https://www.google.com/maps/search/?api=1&query=Indonesia";
+    renderPointStrip();
+    if(gmapsState === "ready"){ $("gmap-frame").hidden = true; $("gmap").hidden = false; drawGoogleMarkers(); }
+    else showEmbed();
+  }
+
+  /* ---------- timeline ---------- */
+  function renderTimeline(list){
+    var box = $("timeline");
+    if(moments.length === 0){
+      box.innerHTML =
+        '<div class="empty"><h2>Belum ada momen</h2>' +
+        '<p>Mulai linimasamu: catat perjalanan atau aktivitas pertama — judul, tanggal, lokasi, koordinat dari Google Maps, foto, dan ceritanya. Titiknya langsung muncul di peta.</p>' +
+        '<button class="btn primary" type="button" id="btn-add-empty">＋ Tambah Momen Pertama</button></div>';
+      $("btn-add-empty").addEventListener("click", function(){ openForm(null); });
+      return;
+    }
+    if(list.length === 0){
+      box.innerHTML = '<div class="empty"><h2>Tidak ketemu</h2><p>Tidak ada momen yang cocok dengan pencarian/saringan ini. Coba kata lain atau pilih “Semua”.</p></div>';
+      return;
+    }
+    var html = "", lastMonth = null, group = [];
+    function flush(){
+      if(!group.length) return;
+      html += '<h2 class="month">' + esc(monthLabel(lastMonth)) +
+              ' <span class="count">' + group.length + ' momen</span></h2><ol class="tl">';
+      group.forEach(function(m){
+        var n = pinNumber(m);
+        html += '<li><span class="node ' + (n ? m.type : "noloc") + '">' + (n || "·") + "</span>" +
+          '<button type="button" class="card' + (m.id === selectedId ? " map-selected" : "") +
+            '" data-id="' + esc(m.id) + '">' +
+          (m.photo ? '<img class="thumb" src="' + esc(m.photo) + '" alt="Foto ' + esc(m.title) + '" />' : "") +
+          '<span class="txt"><span class="badge ' + m.type + '">' + typeLabel(m.type) + "</span>" +
+          "<h3>" + esc(m.title) + "</h3>" +
+          '<span class="sub">' + esc(fmtDate(m)) +
+            (m.place ? "<br />📍 " + esc(m.place) : "") +
+            (hasCoord(m) ? '<br /><span class="coord">' + m.lat.toFixed(5) + ", " + m.lng.toFixed(5) + "</span>" : "<br />Belum ada koordinat") +
+          "</span></span></button></li>";
+      });
+      html += "</ol>";
+      group = [];
+    }
+    list.forEach(function(m){
+      var k = monthKey(m);
+      if(k !== lastMonth){ flush(); lastMonth = k; }
+      group.push(m);
+    });
+    flush();
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll(".card"), function(card){
+      card.addEventListener("click", function(){ select(card.getAttribute("data-id"), false); });
+    });
+  }
+
+  /* ---------- detail ---------- */
+  function gmapsLinks(m){
+    var q = hasCoord(m) ? m.lat + "," + m.lng : (m.place || m.title);
+    return {
+      search: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q),
+      dir: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q)
+    };
+  }
+  function renderDetail(){
+    var box = $("detail");
+    var m = moments.find(function(x){ return x.id === selectedId; });
+    if(!m){ box.hidden = true; box.innerHTML = ""; return; }
+    var links = gmapsLinks(m);
+    var n = pinNumber(m);
+    box.innerHTML =
+      (m.photo ? '<img class="photo" src="' + esc(m.photo) + '" alt="Foto ' + esc(m.title) + '" />' : "") +
+      '<div class="body"><span class="badge ' + m.type + '">' + typeLabel(m.type) +
+        (n ? " · Titik " + n : "") + "</span>" +
+      "<h2>" + esc(m.title) + "</h2>" +
+      '<div class="meta">' +
+        '<div><span class="k">Tanggal</span><span class="v">' + esc(fmtDate(m)) + "</span></div>" +
+        (m.place ? '<div><span class="k">Lokasi</span><span class="v">' + esc(m.place) + "</span></div>" : "") +
+        (hasCoord(m)
+          ? '<div><span class="k">Koordinat</span><span class="v">' + m.lat.toFixed(6) + ", " + m.lng.toFixed(6) + "</span></div>"
+          : '<div><span class="k">Koordinat</span><span class="v">Belum diisi — ubah momen ini buat nambah titik di peta</span></div>') +
+      "</div>" +
+      (m.story ? '<p class="story">' + esc(m.story) + "</p>" : "") +
+      '<div class="actions">' +
+        (links.search ? '<a class="btn small primary" target="_blank" rel="noopener" href="' + esc(links.search) + '">Buka di Google Maps ↗</a>' : "") +
+        (links.dir ? '<a class="btn small" target="_blank" rel="noopener" href="' + esc(links.dir) + '">Rute ke sini ↗</a>' : "") +
+        '<button class="btn small" type="button" id="btn-edit">✎ Ubah</button>' +
+        '<button class="btn small danger" type="button" id="btn-delete">' +
+          (deleteArmed ? "Yakin hapus? Klik lagi" : "Hapus") + "</button>" +
+        '<button class="btn small" type="button" id="btn-close-detail">Tutup</button>' +
+      "</div></div>";
+    box.hidden = false;
+    $("btn-edit").addEventListener("click", function(){ openForm(m); });
+    $("btn-close-detail").addEventListener("click", function(){ select(null, false); });
+    $("btn-delete").addEventListener("click", function(){
+      if(!deleteArmed){ deleteArmed = true; renderDetail(); return; }
+      moments = moments.filter(function(x){ return x.id !== m.id; });
+      selectedId = null; deleteArmed = false;
+      saveMoments();
+      renderAll();
+      toast("Momen “" + m.title + "” dihapus.");
+    });
+  }
+
+  function select(id, fromMap){
+    selectedId = id; deleteArmed = false;
+    renderTimeline(visible());
+    renderDetail();
+    renderMap(visible());
+    if(gmapsState === "ready" && gmapObj && id){
+      var sm = moments.find(function(m){ return m.id === id && hasCoord(m); });
+      if(sm){ gmapObj.panTo({ lat: sm.lat, lng: sm.lng }); if(gmapObj.getZoom() < 12) gmapObj.setZoom(13); }
+    }
+    if(id && fromMap){
+      var card = document.querySelector('.card[data-id="' + id + '"]');
+      if(card) card.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    }
+    if(id && !fromMap && window.innerWidth < 960){
+      $("detail").scrollIntoView({ block:"nearest", behavior:"smooth" });
+    }
+  }
+
+  function renderAll(){
+    var list = visible();
+    renderStats();
+    renderMap(list);
+    renderTimeline(list);
+    renderDetail();
+  }
+
+  /* ---------- form ---------- */
+  function updateGmapsSearchLink(){
+    var place = $("f-place").value.trim() || $("f-title").value.trim();
+    $("link-gmaps-search").href = place
+      ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place)
+      : "https://www.google.com/maps";
+  }
+  function openForm(m){
+    editingId = m ? m.id : null;
+    pendingPhoto = m && m.photo ? m.photo : "";
+    $("form-title").textContent = m ? "Ubah Momen" : "Tambah Momen";
+    $("btn-save").textContent = m ? "Simpan Perubahan" : "Simpan Momen";
+    $("f-title").value = m ? m.title : "";
+    $("f-type").value = m ? m.type : "perjalanan";
+    $("f-date").value = m ? (m.date || "") : new Date().toISOString().slice(0,10);
+    $("f-time").value = m ? (m.time || "") : "";
+    $("f-place").value = m ? (m.place || "") : "";
+    $("f-coord").value = m && hasCoord(m) ? m.lat + ", " + m.lng : "";
+    $("f-story").value = m ? (m.story || "") : "";
+    $("f-photo").value = "";
+    var prev = $("photo-preview");
+    if(pendingPhoto){ prev.src = pendingPhoto; prev.classList.add("show"); }
+    else { prev.removeAttribute("src"); prev.classList.remove("show"); }
+    $("form-err").classList.remove("show");
+    updateGmapsSearchLink();
+    $("overlay").classList.add("show");
+    setTimeout(function(){ $("f-title").focus(); }, 60);
+  }
+  function closeForm(){ $("overlay").classList.remove("show"); editingId = null; }
+  function formError(msg){
+    var e = $("form-err"); e.textContent = msg; e.classList.add("show");
+    e.scrollIntoView({ block:"nearest" });
+  }
+  function parseCoord(raw){
+    var s = String(raw || "").trim();
+    if(!s) return { lat:null, lng:null };
+    var parts = s.replace(/[()]/g,"").split(/[\s,;]+/).filter(Boolean);
+    if(parts.length !== 2) return null;
+    var lat = parseFloat(parts[0]), lng = parseFloat(parts[1]);
+    if(!isFinite(lat) || !isFinite(lng)) return null;
+    if(lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return { lat: lat, lng: lng };
+  }
+
+  $("form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var title = $("f-title").value.trim();
+    if(!title){ formError("Judul momen wajib diisi."); return; }
+    var coord = parseCoord($("f-coord").value);
+    if(!coord){ formError("Koordinat tidak kebaca. Formatnya: latitude, longitude — mis. -7.7929, 110.3639. Atau kosongkan saja."); return; }
+    var data = {
+      title: title,
+      type: $("f-type").value === "aktivitas" ? "aktivitas" : "perjalanan",
+      date: $("f-date").value || "",
+      time: $("f-time").value || "",
+      place: $("f-place").value.trim(),
+      lat: coord.lat, lng: coord.lng,
+      story: $("f-story").value.trim(),
+      photo: pendingPhoto || ""
+    };
+    if(editingId){
+      var m = moments.find(function(x){ return x.id === editingId; });
+      if(m) Object.assign(m, data);
+      selectedId = editingId;
+      toast("Momen “" + title + "” diperbarui.");
+    } else {
+      data.id = uid();
+      moments.push(data);
+      selectedId = data.id;
+      toast("Momen “" + title + "” ditambahkan" + (coord.lat !== null ? " — titiknya muncul di peta." : "."));
+    }
+    saveMoments();
+    closeForm();
+    renderAll();
+  });
+  $("btn-cancel").addEventListener("click", closeForm);
+  $("overlay").addEventListener("click", function(ev){ if(ev.target === this) closeForm(); });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && $("overlay").classList.contains("show")) closeForm();
+  });
+  $("btn-add").addEventListener("click", function(){ openForm(null); });
+  $("f-place").addEventListener("input", updateGmapsSearchLink);
+  $("f-title").addEventListener("input", updateGmapsSearchLink);
+
+  $("btn-geo").addEventListener("click", function(){
+    if(!navigator.geolocation){ formError("Perangkat ini tidak mendukung lokasi otomatis. Tempel koordinat dari Google Maps saja."); return; }
+    var btn = this; btn.disabled = true; btn.textContent = "Mencari lokasi…";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      btn.disabled = false; btn.textContent = "◎ Pakai lokasi saya sekarang";
+      $("f-coord").value = pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
+      toast("Koordinat lokasi sekarang terisi.");
+    }, function(){
+      btn.disabled = false; btn.textContent = "◎ Pakai lokasi saya sekarang";
+      formError("Lokasi tidak bisa diambil (izin ditolak / tidak tersedia). Tempel koordinat dari Google Maps saja.");
+    }, { enableHighAccuracy:true, timeout:12000 });
+  });
+
+  $("f-photo").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max = 1000, scale = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        pendingPhoto = c.toDataURL("image/jpeg", 0.8);
+        var prev = $("photo-preview");
+        prev.src = pendingPhoto; prev.classList.add("show");
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ---------- toolbar ---------- */
+  $("search").addEventListener("input", function(){ query = this.value; renderAll(); });
+  $("sort").addEventListener("change", function(){ sortDir = this.value; renderAll(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".filters button"), function(btn){
+    btn.addEventListener("click", function(){
+      filter = btn.getAttribute("data-filter");
+      Array.prototype.forEach.call(document.querySelectorAll(".filters button"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderAll();
+    });
+  });
+
+  /* ---------- export / import ---------- */
+  $("btn-export").addEventListener("click", function(){
+    if(moments.length === 0){ toast("Belum ada momen buat di-export."); return; }
+    var payload = { app:"Linimasaku", version:1, exportedAt:new Date().toISOString(), moments:moments };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "linimasaku-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    toast(moments.length + " momen ter-export jadi file JSON.");
+  });
+  $("btn-import").addEventListener("click", function(){ $("import-file").click(); });
+  $("import-file").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(reader.result);
+        var arr = Array.isArray(data) ? data : data.moments;
+        if(!Array.isArray(arr)) throw new Error("format");
+        var added = 0, updated = 0;
+        arr.forEach(function(raw){
+          if(!raw || !raw.title) return;
+          var m = {
+            id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+            title: String(raw.title),
+            type: raw.type === "aktivitas" ? "aktivitas" : "perjalanan",
+            date: typeof raw.date === "string" ? raw.date : "",
+            time: typeof raw.time === "string" ? raw.time : "",
+            place: typeof raw.place === "string" ? raw.place : "",
+            lat: typeof raw.lat === "number" && isFinite(raw.lat) ? raw.lat : null,
+            lng: typeof raw.lng === "number" && isFinite(raw.lng) ? raw.lng : null,
+            story: typeof raw.story === "string" ? raw.story : "",
+            photo: typeof raw.photo === "string" && raw.photo.indexOf("data:image/") === 0 ? raw.photo : ""
+          };
+          var i = moments.findIndex(function(x){ return x.id === m.id; });
+          if(i === -1){ moments.push(m); added++; } else { moments[i] = m; updated++; }
+        });
+        saveMoments();
+        renderAll();
+        toast("Import beres: " + added + " momen baru" + (updated ? ", " + updated + " diperbarui" : "") + ".");
+      }catch(e){
+        toast("File itu bukan backup Linimasaku yang valid.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  $("btn-save-key").addEventListener("click", function(){
+    var key = $("f-apikey").value.trim();
+    if(!key){ toast("Tempel API key-nya dulu ya."); return; }
+    if(/\s/.test(key) || key.length < 10){ toast("Itu kelihatannya bukan API key Google Maps yang valid."); return; }
+    if(!lsSet(LS_KEY, key)){ toast("Browser menolak menyimpan key di perangkat ini."); return; }
+    toast("API key tersimpan di browser ini. Memuat ulang buat mengaktifkan peta penuh…");
+    setTimeout(function(){ location.reload(); }, 700);
+  });
+  $("btn-remove-key").addEventListener("click", function(){
+    lsDel(LS_KEY);
+    toast("API key dihapus dari browser ini. Balik ke Google Maps Embed…");
+    setTimeout(function(){ location.reload(); }, 700);
+  });
+
+  setMapStatus();
+  renderAll();
+  loadGoogleMaps();
+})();
+</script>
+</body>
+</html>
